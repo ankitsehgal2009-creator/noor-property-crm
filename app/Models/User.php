@@ -23,6 +23,7 @@ class User extends Authenticatable
     public function isSuperAdmin(): bool { return $this->role === 'super_admin'; }
     public function isOwner(): bool { return in_array($this->role, ['owner', 'super_admin'], true); }
     public function isPartner(): bool { return $this->role === 'partner'; }
+    public function canCapture(): bool { return in_array($this->role, ['super_admin', 'owner', 'staff'], true); }
     public function isStaff(): bool { return in_array($this->role, ['staff', 'telecaller'], true); }
 
     /** Owner and super admin see everything; staff see their own; partners see theirs. */

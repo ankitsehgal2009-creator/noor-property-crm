@@ -42,6 +42,7 @@ class Menu
         'upload' => 'M12 16V4M7 9l5-5 5 5M4 20h16',
         'download' => 'M12 4v12M7 11l5 5 5-5M4 20h16',
         'external' => 'M14 3h7v7M10 14L21 3M21 14v7H3V3h7',
+        'capture' => 'M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M8 12h8M12 8v8',
         'chev' => 'M9 6l6 6-6 6',
     ];
 
@@ -59,6 +60,7 @@ class Menu
             ['grow', 'whatsapp', 'WhatsApp inbox', 'whatsapp.index', 'whatsapp', null, 'whatsapp'],
             ['grow', 'campaigns', 'Ads & campaigns', 'campaigns.index', 'campaigns', ['super_admin', 'owner', 'staff'], 'ads'],
             ['grow', 'marketing', 'Marketing studio', 'marketing.index', 'marketing', ['super_admin', 'owner', 'staff'], 'marketing'],
+            ['grow', 'capture', 'Captured properties', 'capture.index', 'capture', ['super_admin', 'owner', 'staff'], 'capture'],
             ['grow', 'automations', 'Automations', 'automations.index', 'automations', ['super_admin', 'owner']],
             ['grow', 'partners', 'Channel partners', 'partners.index', 'partners', ['super_admin', 'owner'], 'partners'],
             ['tools', 'assistant', 'AI assistant', 'assistant.index', 'assistant', null, 'ai'],

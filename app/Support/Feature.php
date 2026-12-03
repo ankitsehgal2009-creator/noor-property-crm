@@ -10,7 +10,7 @@ class Feature
     public const ALL = [
         'whatsapp' => 'WhatsApp inbox and campaigns', 'ads' => 'Meta ads (Instagram and Facebook)', 'marketing' => 'Marketing studio and auto-post',
         'partners' => 'Channel partners', 'ai' => 'AI features', 'mcp' => 'MCP connection for Claude / ChatGPT / Gemini',
-        'public_site' => 'Public website', 'competitors' => 'Competitor tracker',
+        'public_site' => 'Public website', 'competitors' => 'Competitor tracker', 'capture' => 'Property Capture (Chrome extension)',
     ];
 
     public static function on(string $key): bool

@@ -82,6 +82,7 @@ Two ways:
 | WhatsApp | Link mode works with no setup. For the API: Phone number ID, WhatsApp Business Account ID, access token, app secret. Or the Sehgal Engage URL and API key. | Webhook URL and verify token are shown on the same page. Templates must be approved by Meta. |
 | Meta ads and posts | A Meta app with ads_management, pages and Instagram permissions (needs Business Verification and App Review), ad account ID, Page ID, Instagram business ID, tokens | Until approved, ads are saved as drafts. Real estate ads are sent as the Housing special ad category. |
 | MCP (Claude / ChatGPT / Gemini apps) | Create a token in Admin → MCP connections | Server URL: `https://YOUR-DOMAIN/mcp`, Bearer token. Read-only by default; phone numbers masked unless allowed. |
+| Property Capture extension | Nothing | In the CRM open Captured properties → Chrome extension → Download. Unzip, open `chrome://extensions`, turn on Developer mode, Load unpacked, pick the `noor-property-capture` folder. Staff sign in with their CRM login. Switch it off in Admin → Features. |
 
 ## Troubleshooting
 

@@ -32,6 +32,12 @@ Route::middleware('guest')->group(function () {
 });
 Route::post('/logout', [C\AuthController::class, 'logout'])->name('logout');
 
+// "Sign in on the website" from the Chrome extension (returns a token to chrome.identity)
+Route::middleware(['auth', 'active'])->group(function () {
+    Route::get('/extension/start', [C\CaptureController::class, 'start'])->name('extension.start');
+    Route::post('/extension/approve', [C\CaptureController::class, 'approve'])->name('extension.approve');
+});
+
 // ---------- CRM (logged in) ----------
 Route::middleware(['auth', 'active'])->prefix('app')->group(function () {
     Route::get('/', [C\DashboardController::class, 'index'])->name('dashboard');
@@ -77,6 +83,19 @@ Route::middleware(['auth', 'active'])->prefix('app')->group(function () {
     Route::post('/properties/{property}/status', [C\PropertyController::class, 'status'])->name('properties.status');
 
     Route::middleware('role:super_admin,owner,staff')->group(function () {
+        // Property Capture (Chrome extension)
+        Route::get('/capture', [C\CaptureController::class, 'index'])->name('capture.index');
+        Route::post('/capture/bulk', [C\CaptureController::class, 'bulk'])->name('capture.bulk');
+        Route::get('/capture/extension', [C\CaptureController::class, 'extension'])->name('capture.extension');
+        Route::get('/capture/extension/download', [C\CaptureController::class, 'download'])->name('capture.download');
+        Route::post('/capture/extension/keys', [C\CaptureController::class, 'createKey'])->name('capture.keys.create');
+        Route::post('/capture/extension/keys/{token}/revoke', [C\CaptureController::class, 'revokeKey'])->name('capture.keys.revoke');
+        Route::post('/capture/extension/settings', [C\CaptureController::class, 'saveSettings'])->name('capture.settings');
+        Route::post('/capture/{listing}/import', [C\CaptureController::class, 'import'])->name('capture.import');
+        Route::post('/capture/{listing}/contact', [C\CaptureController::class, 'saveContact'])->name('capture.contact');
+        Route::post('/capture/{listing}/competitor', [C\CaptureController::class, 'competitor'])->name('capture.competitor');
+        Route::post('/capture/{listing}/status', [C\CaptureController::class, 'status'])->name('capture.status');
+
         Route::resource('deals', C\DealController::class);
         Route::post('/deals/{deal}/payments', [C\DealController::class, 'addPayment'])->name('deals.payments');
         Route::post('/payments/{payment}/paid', [C\DealController::class, 'markPaid'])->name('payments.paid');

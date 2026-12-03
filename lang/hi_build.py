@@ -186,6 +186,19 @@ hi = {
 'Website enquiry':'वेबसाइट पूछताछ','wants a site visit':'साइट विज़िट चाहिए','Website enquiry from :name':':name की वेबसाइट पूछताछ','Client opened the shared property link':'क्लाइंट ने भेजा गया प्रॉपर्टी लिंक खोला',':name opened your property link':':name ने आपका प्रॉपर्टी लिंक खोला','Good time to follow up.':'फ़ॉलो-अप का अच्छा समय।',
 # misc
 'Purpose':'उद्देश्य','Sent':'भेजा','Joint':'संयुक्त','Failed':'विफल','Connected':'जुड़ा','This month':'इस महीने','Last 7 days':'पिछले 7 दिन','Never':'कभी नहीं','Default':'डिफ़ॉल्ट','Property descriptions':'प्रॉपर्टी विवरण','Social captions':'सोशल कैप्शन','Follow-up suggestions':'फ़ॉलो-अप सुझाव','Lead from pasted message':'पेस्ट मैसेज से लीड','WhatsApp reply drafts':'WhatsApp जवाब ड्राफ़्ट','Ad copy':'विज्ञापन टेक्स्ट','SEO text':'SEO टेक्स्ट',
+# property capture (Chrome extension)
+'Captured properties':'कैप्चर की गई प्रॉपर्टी','Listings saved from property portals by the Chrome extension':'Chrome एक्सटेंशन से पोर्टल की सेव की गई लिस्टिंग','Chrome extension':'Chrome एक्सटेंशन',
+'To review':'देखनी बाकी','Added to inventory':'इन्वेंटरी में जोड़ी','Ignored':'छोड़ी गई','Captured this month':'इस महीने कैप्चर','Added':'जोड़ी','Title, sector, dealer':'टाइटल, सेक्टर, डीलर',
+'All portals':'सभी पोर्टल','Newest first':'नई पहले','Lowest price':'सबसे कम कीमत','Lowest rate':'सबसे कम रेट','Price dropped':'कीमत घटी','With selected:':'चुनी हुई के साथ:',
+'Move back to review':'वापस देखने में भेजें','Ignore':'छोड़ें','Restore':'वापस लाएँ','Delete the selected listings?':'चुनी हुई लिस्टिंग हटाएँ?','Select':'चुनें','Property':'प्रॉपर्टी',
+'seen :n times':':n बार दिखी','Untitled listing':'बिना टाइटल लिस्टिंग','phone hidden':'फ़ोन छिपा','Was :p':'पहले :p','Open in inventory':'इन्वेंटरी में खोलें','Add to inventory':'इन्वेंटरी में जोड़ें',
+'Save contact':'संपर्क सेव करें','Track rate':'रेट ट्रैक करें','Add to competitor tracker':'प्रतियोगी ट्रैकर में जोड़ें','Open on the portal':'पोर्टल पर खोलें','Captured :t by :n':':t, :n ने कैप्चर की',
+'Get the extension':'एक्सटेंशन लें','Download extension':'एक्सटेंशन डाउनलोड करें','Capture settings':'कैप्चर सेटिंग','Create key':'की बनाएँ','Connection key':'कनेक्शन की','Signed in':'साइन इन',
+'Revoke':'रद्द करें','Sign out':'साइन आउट','Copy':'कॉपी','Copied':'कॉपी हुआ','Key':'की','User':'यूज़र','Last used':'आख़िरी इस्तेमाल','No browsers connected yet.':'अभी कोई ब्राउज़र नहीं जुड़ा।',
+'Signed-in browsers and keys':'जुड़े ब्राउज़र और की','Your new connection key':'आपकी नई कनेक्शन की','shown once':'एक बार दिखेगी','Connect':'जोड़ें','Cancel':'रद्द करें',
+'Saved as a draft in inventory. Check the details and photos, then make it available.':'इन्वेंटरी में ड्राफ़्ट के रूप में सेव। जानकारी और फ़ोटो जाँचें, फिर उपलब्ध करें।',
+'Added to the competitor tracker.':'प्रतियोगी ट्रैकर में जोड़ा गया।','Key created. Copy it now — it will not be shown again.':'की बन गई। अभी कॉपी करें — यह दोबारा नहीं दिखेगी।',
+'Property Capture is switched off. Ask your admin to turn it on.':'प्रॉपर्टी कैप्चर बंद है। एडमिन से चालू करवाएँ।',
 # themes
 'Frosted glass':'फ़्रॉस्टेड ग्लास','Frosted dark':'फ़्रॉस्टेड डार्क','Classic light':'क्लासिक लाइट','Warm sand':'वॉर्म सैंड','Midnight dark':'मिडनाइट डार्क','Glass':'ग्लास','Soft blue':'सॉफ़्ट ब्लू','Fresh mint':'फ़्रेश मिंट','Royal blue':'रॉयल ब्लू','Medical green':'मेडिकल ग्रीन','Medical dark':'मेडिकल डार्क','Violet depth':'वायलेट डेप्थ',
 'Orange':'नारंगी','Emerald':'पन्ना हरा','Mint':'मिंट','Sky blue':'आसमानी','Violet':'बैंगनी','Saffron':'केसरिया','Plum':'प्लम','Ocean':'समुद्री नीला',

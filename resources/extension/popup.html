@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NOOR Property Capture</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="top">
+      <img src="icons/icon48.png" alt="" class="logo">
+      <div class="brand"><strong id="brandName">NOOR Property</strong><span>Capture</span></div>
+      <button id="menuBtn" class="iconbtn hidden" aria-label="Menu" title="Account">
+        <span id="avatar" class="avatar">?</span>
+      </button>
+      <div id="menu" class="menu hidden">
+        <div class="menu-head"><b id="mName"></b><span id="mEmail"></span></div>
+        <label class="menu-row hidden" id="wsRow">Workspace<select id="wsSelect"></select></label>
+        <a class="menu-row" id="mDash" target="_blank">Open dashboard ↗</a>
+        <a class="menu-row" id="mCaptures" target="_blank">Captured properties ↗</a>
+        <button class="menu-row danger" id="signOut">Sign out</button>
+      </div>
+    </header>
+
+    <!-- Loading -->
+    <section id="vLoading" class="view"><div class="spinner"></div></section>
+
+    <!-- First run: which CRM -->
+    <section id="vSetup" class="view hidden">
+      <h1 class="h1">Connect to your CRM</h1>
+      <p class="muted">Type the address of your NOOR Property CRM — the same one you open to log in.</p>
+      <form id="fSite" class="form" novalidate>
+        <label>CRM address<input name="url" type="url" required placeholder="https://crm.yourbusiness.in" autocomplete="url" spellcheck="false"></label>
+        <p class="err hidden"></p>
+        <button class="btn btn-primary" type="submit">Continue</button>
+      </form>
+      <p class="muted small">Tip: download the extension from <b>Captured properties › Chrome extension</b> in your CRM and this step is done for you.</p>
+    </section>
+
+    <!-- Signed out -->
+    <section id="vAuth" class="view hidden">
+      <h1 class="h1">Save listings to your CRM in one click</h1>
+      <p class="muted">Sign in with your NOOR Property CRM email and password. Owner and staff logins work here.</p>
+
+      <button id="googleBtn" class="btn btn-google" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M10 14L21 3M21 14v7H3V3h7"/></svg>
+        Sign in on the CRM website
+      </button>
+      <div class="or"><span>or</span></div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="signin" role="tab">Sign in</button>
+        <button class="tab" data-tab="key" role="tab">Use a key</button>
+      </div>
+
+      <form id="fSignin" class="form" data-pane="signin" novalidate>
+        <label>Email<input name="email" type="email" autocomplete="email" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+        <label id="codeRow" class="hidden">Authenticator code<input name="code" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="6-digit code"></label>
+        <p class="err hidden"></p>
+        <button class="btn btn-primary" type="submit">Sign in</button>
+        <span class="small muted">Forgot your password? Ask the owner to reset it in Settings › Staff &amp; logins.</span>
+      </form>
+
+
+      <form id="fKey" class="form hidden" data-pane="key" novalidate>
+        <p class="muted small">In the CRM open <b>Captured properties › Chrome extension</b>, create a key, then paste it here.</p>
+        <label>Connection key<input name="key" required placeholder="pcx_…" autocomplete="off" spellcheck="false"></label>
+        <p class="err hidden"></p>
+        <button class="btn btn-primary" type="submit">Connect</button>
+      </form>
+      <p class="small center"><a href="#" id="changeSite" class="link">Change CRM address</a></p>
+    </section>
+
+    <!-- Signed in -->
+    <section id="vMain" class="view hidden">
+      <div class="ws"><span class="dot"></span><span id="wsName"></span><span id="roleTag" class="tag"></span></div>
+
+      <div id="planCard" class="card plan">
+        <div class="plan-top"><b id="planName"></b><span id="planUsage" class="muted small"></span></div>
+        <div class="bar"><span id="planBar"></span></div>
+        <p id="planNote" class="small muted"></p>
+        <a id="upgradeBtn" class="btn btn-dark btn-sm hidden" target="_blank">Open capture settings</a>
+      </div>
+
+      <div id="updateCard" class="card warn hidden">A newer version of the extension is needed. <a id="updateLink" target="_blank">Download it</a>.</div>
+
+      <div class="card page">
+        <div class="page-top">
+          <img id="favicon" alt="" class="fav">
+          <div class="page-info"><b id="pageHost">—</b><span id="pageHint" class="small muted"></span></div>
+          <span id="supportTag" class="tag hidden">Supported</span>
+        </div>
+        <div class="opts">
+          <label>Pages
+            <select id="pagesSel"></select>
+          </label>
+          <label class="check"><input type="checkbox" id="scrollChk"> Scroll to load more</label>
+        </div>
+        <button id="startBtn" class="btn btn-primary btn-lg">Capture this page</button>
+        <button id="stopBtn" class="btn btn-ghost btn-lg hidden">Stop</button>
+      </div>
+
+      <div id="progress" class="card progress hidden">
+        <div class="status"><span id="stIcon" class="st"></span><span id="stText"></span></div>
+        <div class="nums">
+          <div><b id="nFound">0</b><span>found</span></div>
+          <div><b id="nNew">0</b><span>new</span></div>
+          <div><b id="nUpd">0</b><span>updated</span></div>
+          <div><b id="nPage">0</b><span>page</span></div>
+        </div>
+        <p id="stMsg" class="small muted"></p>
+        <a id="viewBtn" class="btn btn-dark btn-sm hidden" target="_blank">Open captured properties ↗</a>
+      </div>
+
+      <p class="fine">Reads only what the page shows you. Stops if the portal asks you to prove you are human. Use within each portal's terms.</p>
+    </section>
+
+    <footer class="foot"><span id="ver"></span><a id="siteLink" target="_blank"></a></footer>
+  </div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
