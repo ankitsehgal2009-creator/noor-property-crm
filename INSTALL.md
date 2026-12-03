@@ -1,0 +1,91 @@
+# Put NOOR Property CRM on your hosting (Serverbyt / StackCP)
+
+This takes about 20 minutes. You need the hosting panel, SSH access and a MySQL database.
+
+**Needs:** PHP 8.2 or newer (8.3 is ideal) with the GD, mbstring, zip, fileinfo and openssl extensions, one MySQL database, and a subdomain such as `crm.noorproperty.in`.
+
+## 1. Make a subdomain
+
+In StackCP open **Domains → Subdomains** and add one, for example `crm.noorproperty.in`. Set its document root to:
+
+```
+noor-crm/public
+```
+
+If you can't choose the folder, use the folder the panel makes and follow **Option B** in step 3. The included `.htaccess` then sends every request into `public/` and blocks the private files.
+
+## 2. Make the database
+
+**MySQL Databases** → create a database, a user with a strong password, and give the user **All privileges**. Note the name, user and password. Host is usually `localhost`.
+
+## 3. Get the code
+
+SSH in (StackCP terminal or Termius on your phone):
+
+```
+cd ~
+git clone https://github.com/YOUR-USER/noor-property-crm.git noor-crm
+cd noor-crm
+composer install --no-dev --optimize-autoloader
+```
+
+**Option B** (subdomain folder fixed by the panel): clone into that folder instead, so `artisan` sits directly in the subdomain folder.
+
+If `composer` is not found, ask Serverbyt support for the composer path, or run `php composer.phar install --no-dev` after downloading composer.phar.
+
+## 4. Run the installer
+
+```
+php -v
+php artisan noor:install
+```
+
+`php -v` must show 8.2 or higher. If not, use the full PHP 8.3 path Serverbyt gives you (for example `/opt/alt/php83/usr/bin/php`) in every command.
+
+The installer asks for the website address and database details, creates the tables, the developer (super admin) login and the broker owner login, and loads the default message templates and starter automation rules. Add `--demo` only for a demo copy with sample data.
+
+## 5. Turn on HTTPS
+
+StackCP → **SSL / Let's Encrypt** → issue a free certificate for the subdomain. HTTPS is required for the phone app (PWA) and for Meta / WhatsApp webhooks.
+
+## 6. Add the cron job (one line)
+
+StackCP → **Cron jobs** → every minute:
+
+```
+cd /home/YOUR-PATH/noor-crm && php artisan schedule:run >> /dev/null 2>&1
+```
+
+This runs follow-up reminders, automations, scheduled posts, ad statistics, the 8 am owner digest and the nightly backup. Admin → Overview shows when the scheduler last ran.
+
+## 7. First login
+
+- Developer: the super admin email you entered. Opens **Admin portal** (integrations, AI keys and limits, themes, features, MCP tokens, updates, audit log).
+- Broker owner: the email shown at the end of the installer. Ask them to change the password in **My profile**.
+
+Then in **Settings**: business name, logo, phone and WhatsApp number, watermark, staff logins, circle rates and stamp duty.
+
+## Updating later
+
+Two ways:
+
+1. **Git** (simplest for you): `cd ~/noor-crm && git pull && composer install --no-dev && php artisan migrate --force && php artisan optimize:clear`
+2. **Update button** in Admin → Updates & backups. Build a signed release on your computer with
+   `php artisan noor:release 1.1.0 --url=https://admin.akmedtechsolutions.online/updates/noor-property-crm --changelog="What changed"`,
+   upload the zip and `manifest.json` from `storage/app/releases/` to that folder, and commit `update-public.pem` (never commit `update-private.pem`). The app checks the signature, takes a backup, installs, migrates, and restores the backup if anything fails. The update package does not include the `vendor` folder, so if a release adds new Composer packages, use the Git method for that release.
+
+## Connecting the outside services (Admin → Integrations)
+
+| Service | What you need | Notes |
+|---|---|---|
+| Claude / ChatGPT / Gemini | An API key from each provider | Stored encrypted. Monthly token limit and per-feature provider in Admin → AI usage & limits. |
+| WhatsApp | Link mode works with no setup. For the API: Phone number ID, WhatsApp Business Account ID, access token, app secret. Or the Sehgal Engage URL and API key. | Webhook URL and verify token are shown on the same page. Templates must be approved by Meta. |
+| Meta ads and posts | A Meta app with ads_management, pages and Instagram permissions (needs Business Verification and App Review), ad account ID, Page ID, Instagram business ID, tokens | Until approved, ads are saved as drafts. Real estate ads are sent as the Housing special ad category. |
+| MCP (Claude / ChatGPT / Gemini apps) | Create a token in Admin → MCP connections | Server URL: `https://YOUR-DOMAIN/mcp`, Bearer token. Read-only by default; phone numbers masked unless allowed. |
+
+## Troubleshooting
+
+- **Blank page / 500 error**: check `storage/logs/laravel-*.log`. Usually folder permissions: `chmod -R 775 storage bootstrap/cache`.
+- **Photos don't show**: run `php artisan storage:link`.
+- **Changed a setting but nothing happened**: `php artisan optimize:clear`.
+- **Watermark/poster text missing**: GD needs FreeType; the fonts are bundled in `resources/fonts`.

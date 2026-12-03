@@ -1,0 +1,103 @@
+@php
+    $cur = \App\Support\Theme::current();
+    $menu = \App\Support\Menu::items(auth()->user());
+    $groups = ['work' => __('Workspace'), 'grow' => __('Grow'), 'tools' => __('Tools')];
+    $active = $active ?? '';
+    $unread = \App\Models\InboxNotification::where('user_id', auth()->id())->whereNull('read_at')->count();
+    $logo = \App\Models\Setting::get('logo');
+    $biz = \App\Models\Setting::get('business_name', 'NOOR Property');
+@endphp
+<!doctype html>
+<html lang="{{ app()->getLocale() }}" style="{{ \App\Support\Theme::cssVars($cur) }}" data-theme="{{ $cur['key'] }}" data-mode="{{ $cur['theme']['mode'] }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<meta name="theme-color" content="{{ $cur['accent']['c'] }}">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex">
+<title>{{ $title ?? __('Dashboard') }} · {{ $biz }}</title>
+<link rel="manifest" href="{{ route('pwa.manifest') }}">
+<link rel="icon" href="{{ $logo ? asset('storage/'.$logo) : asset('favicon.ico') }}">
+<link rel="apple-touch-icon" href="{{ $logo ? asset('storage/'.$logo) : asset('icon-192.png') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ \App\Support\Version::current() }}">
+@stack('head')
+</head>
+<body>
+<a href="#main" class="sr-only">{{ __('Skip to content') }}</a>
+
+<header class="mobile-top">
+    <a href="{{ route('dashboard') }}" class="brand">
+        <span class="brand-mark">@if($logo)<img src="{{ asset('storage/'.$logo) }}" alt="">@else{{ mb_substr($biz, 0, 1) }}@endif</span>
+        <div><b>{{ $biz }}</b></div>
+    </a>
+    <div class="row" style="gap:8px">
+        <a class="icon-btn" href="{{ route('locale', app()->getLocale() === 'hi' ? 'en' : 'hi') }}" aria-label="{{ __('Change language') }}"><b style="font-size:13px">{{ app()->getLocale() === 'hi' ? 'EN' : 'हिं' }}</b></a>
+        <a class="icon-btn" href="{{ route('notifications.index') }}" aria-label="{{ __('Notifications') }}"><x-icon name="bell"/>@if($unread)<span class="dot"></span>@endif</a>
+    </div>
+</header>
+
+<div class="shell">
+    <nav class="rail" aria-label="{{ __('Main menu') }}">
+        <a href="{{ route('dashboard') }}" class="brand">
+            <span class="brand-mark">@if($logo)<img src="{{ asset('storage/'.$logo) }}" alt="">@else{{ mb_substr($biz, 0, 1) }}@endif</span>
+            <div><b>{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::limit($biz, 16, '')) }}</b><span>{{ __('Property CRM') }}</span></div>
+        </a>
+        @foreach($groups as $g => $label)
+            @php $items = array_filter($menu, fn($i) => $i['group'] === $g); @endphp
+            @if($items)
+                <div class="rail-group">{{ $label }}</div>
+                @foreach($items as $i)
+                    <a href="{{ route($i['route']) }}" class="nav {{ $active === $i['key'] ? 'on' : '' }}" title="{{ __($i['label']) }}" @if($active === $i['key']) aria-current="page" @endif>
+                        <x-icon :name="$i['icon']"/><span>{{ __($i['label']) }}</span>
+                        @if($i['key'] === 'tasks' && ($n = \App\Models\Task::pending()->visibleTo(auth()->user())->where('due_at', '<=', now()->endOfDay())->count()))<span class="badge">{{ $n }}</span>@endif
+                    </a>
+                @endforeach
+            @endif
+        @endforeach
+        <form method="POST" action="{{ route('logout') }}" style="margin-top:8px">@csrf
+            <button class="nav" style="all:unset;display:flex;align-items:center;gap:12px;min-height:42px;padding:8px 10px;cursor:pointer;border-radius:12px;font-size:14px" title="{{ __('Log out') }}"><x-icon name="logout"/><span>{{ __('Log out') }}</span></button>
+        </form>
+        <div class="rail-foot">{{ __('Designed & Developed By') }} Er. Ankit Sehgal · v{{ \App\Support\Version::current() }}</div>
+    </nav>
+
+    <main class="main" id="main">
+        <div class="topbar">
+            <div class="page-title">
+                <h1>{{ $title ?? '' }}</h1>
+                @isset($subtitle)<p>{{ $subtitle }}</p>@endisset
+            </div>
+            <div class="actions">
+                @yield('actions')
+                <form action="{{ route('search') }}" class="search desk-only" role="search">
+                    <x-icon name="search" :size="16"/>
+                    <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('Search leads, phone, property') }}" aria-label="{{ __('Search') }}">
+                </form>
+                <div class="seg desk-only" role="group" aria-label="{{ __('Language') }}">
+                    <a href="{{ route('locale', 'en') }}" class="{{ app()->getLocale() === 'en' ? 'on' : '' }}">EN</a>
+                    <a href="{{ route('locale', 'hi') }}" class="{{ app()->getLocale() === 'hi' ? 'on' : '' }}" lang="hi">हिन्दी</a>
+                </div>
+                <a class="icon-btn desk-only" href="{{ route('notifications.index') }}" aria-label="{{ __('Notifications') }}"><x-icon name="bell"/>@if($unread)<span class="dot"></span>@endif</a>
+                <a href="{{ route('profile') }}" class="avatar desk-only" title="{{ auth()->user()->name }}">{{ mb_substr(auth()->user()->name, 0, 1) }}</a>
+            </div>
+        </div>
+
+        @if(session('ok'))<div class="alert ok" role="status">{{ session('ok') }}</div>@endif
+        @if(session('bad'))<div class="alert bad" role="alert">{{ session('bad') }}</div>@endif
+        @if($errors->any())<div class="alert bad" role="alert">{{ $errors->first() }}</div>@endif
+
+        @yield('content')
+
+        <div class="credit">{{ __('Designed & Developed By') }} Er. Ankit Sehgal</div>
+    </main>
+</div>
+
+@include('partials.bottom-nav', ['cur' => $cur, 'active' => $active, 'menu' => $menu])
+
+<script src="{{ asset('js/app.js') }}?v={{ \App\Support\Version::current() }}" defer></script>
+@stack('scripts')
+</body>
+</html>
