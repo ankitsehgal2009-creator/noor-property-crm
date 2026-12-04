@@ -2,16 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    use Notifiable;
+    use BelongsToTenant, Notifiable;
 
     public const ROLES = ['super_admin', 'owner', 'staff', 'telecaller', 'partner'];
 
-    protected $fillable = ['name', 'email', 'phone', 'password', 'role', 'commission_pct', 'company', 'area', 'locale', 'theme', 'accent', 'nav_style', 'active'];
+    protected $fillable = ['tenant_id', 'name', 'email', 'phone', 'password', 'role', 'commission_pct', 'company', 'area', 'locale', 'theme', 'accent', 'nav_style', 'active'];
 
     protected $hidden = ['password', 'remember_token', 'two_factor_secret'];
 

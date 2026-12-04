@@ -6,6 +6,7 @@
 <title>{{ __('Connect the Chrome extension') }} · {{ $biz }}</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ \App\Support\Version::current() }}">
+{!! \App\Support\Branding::head() !!}
 </head>
 <body style="display:flex;align-items:center;justify-content:center;padding:20px">
 <main class="card" style="width:100%;max-width:420px;padding:28px">

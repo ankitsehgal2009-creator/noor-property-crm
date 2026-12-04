@@ -72,6 +72,9 @@ class SettingsController extends Controller
         $data = $request->validate(['name' => 'required|string|max:120', 'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($user->id)], 'phone' => 'nullable|string|max:20',
             'role' => 'required|in:owner,staff,telecaller,partner', 'commission_pct' => 'nullable|numeric|min:0|max:100', 'active' => 'nullable|boolean', 'password' => 'nullable|min:8']);
         $data['active'] = $request->boolean('active', true);
+        if ($data['active'] && (! $user->exists || ! $user->active)) {
+            \App\Support\Limits::guard('max_users');
+        }
         $newPassword = null;
         if (! $user->exists && empty($data['password'])) {
             $newPassword = Str::password(10, symbols: false);

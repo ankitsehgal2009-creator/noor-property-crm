@@ -18,12 +18,18 @@ Route::get('/lang/{locale}', [C\ProfileController::class, 'locale'])->whereIn('l
 Route::get('/manifest.webmanifest', [C\PwaController::class, 'manifest'])->name('pwa.manifest');
 
 // ---------- Webhooks and MCP (no session, no CSRF) ----------
-Route::get('/webhooks/whatsapp', [C\WebhookController::class, 'verify']);
-Route::post('/webhooks/whatsapp', [C\WebhookController::class, 'whatsapp'])->name('webhooks.whatsapp');
-Route::get('/webhooks/meta', [C\WebhookController::class, 'verify']);
-Route::post('/webhooks/meta', [C\WebhookController::class, 'meta'])->name('webhooks.meta');
+Route::get('/webhooks/whatsapp/{tenant?}', [C\WebhookController::class, 'verify']);
+Route::post('/webhooks/whatsapp/{tenant?}', [C\WebhookController::class, 'whatsapp'])->name('webhooks.whatsapp');
+Route::get('/webhooks/meta/{tenant?}', [C\WebhookController::class, 'verify']);
+Route::post('/webhooks/meta/{tenant?}', [C\WebhookController::class, 'meta'])->name('webhooks.meta');
 Route::post('/mcp', [C\McpController::class, 'handle'])->middleware('throttle:120,1')->name('mcp');
 Route::get('/mcp', [C\McpController::class, 'info']);
+
+// ---------- Platform pages for new brokers ----------
+Route::get('/pricing', [C\SignupController::class, 'pricing'])->name('pricing');
+Route::get('/signup', [C\SignupController::class, 'show'])->middleware('guest')->name('signup');
+Route::post('/signup', [C\SignupController::class, 'store'])->middleware(['guest', 'throttle:5,10']);
+Route::post('/billing/razorpay/webhook', [C\BillingController::class, 'webhook'])->name('billing.webhook');
 
 // ---------- Auth ----------
 Route::middleware('guest')->group(function () {
@@ -39,12 +45,57 @@ Route::middleware(['auth', 'active'])->group(function () {
 });
 
 // ---------- CRM (logged in) ----------
-Route::middleware(['auth', 'active'])->prefix('app')->group(function () {
+Route::middleware(['auth', 'active', 'subscribed'])->prefix('app')->group(function () {
     Route::get('/', [C\DashboardController::class, 'index'])->name('dashboard');
     Route::get('/search', [C\DashboardController::class, 'search'])->name('search');
     Route::get('/profile', [C\ProfileController::class, 'show'])->name('profile');
     Route::post('/profile', [C\ProfileController::class, 'update'])->name('profile.update');
     Route::get('/notifications', [C\NotificationController::class, 'index'])->name('notifications.index');
+
+    // Billing (broker owner)
+    Route::middleware('role:super_admin,owner')->group(function () {
+        Route::get('/billing', [C\BillingController::class, 'index'])->name('billing.index');
+        Route::post('/billing/checkout', [C\BillingController::class, 'checkout'])->name('billing.checkout');
+        Route::post('/billing/verify', [C\BillingController::class, 'verify'])->name('billing.verify');
+        Route::get('/billing/invoices/{payment}', [C\BillingController::class, 'invoice'])->name('billing.invoice');
+    });
+
+    // Branding & look (broker owner; super admin = platform defaults when no broker is open)
+    Route::middleware('role:super_admin,owner')->group(function () {
+        Route::get('/branding', [C\BrandingController::class, 'index'])->name('branding.index');
+        Route::post('/branding', [C\BrandingController::class, 'save'])->name('branding.save');
+        Route::post('/branding/reset', [C\BrandingController::class, 'reset'])->name('branding.reset');
+    });
+
+    // Website (WordPress / Divi connector)
+    Route::middleware('role:super_admin,owner')->group(function () {
+        Route::get('/website', [C\WebsiteController::class, 'index'])->name('website.index');
+        Route::post('/website/keys', [C\WebsiteController::class, 'createKey'])->name('website.keys.create');
+        Route::post('/website/keys/{key}/revoke', [C\WebsiteController::class, 'revoke'])->name('website.keys.revoke');
+        Route::get('/website/plugin', [C\WebsiteController::class, 'download'])->name('website.plugin');
+    });
+
+    // Platform admin (super admin)
+    Route::middleware('role:super_admin')->prefix('platform')->name('platform.')->group(function () {
+        Route::get('/', [C\PlatformController::class, 'overview'])->name('overview');
+        Route::get('/brokers', [C\PlatformController::class, 'tenants'])->name('tenants');
+        Route::get('/brokers/new', [C\PlatformController::class, 'create'])->name('tenants.create');
+        Route::post('/brokers', [C\PlatformController::class, 'store'])->name('tenants.store');
+        Route::get('/brokers/{tenant}', [C\PlatformController::class, 'show'])->name('tenants.show');
+        Route::put('/brokers/{tenant}', [C\PlatformController::class, 'update'])->name('tenants.update');
+        Route::post('/brokers/{tenant}/extend', [C\PlatformController::class, 'extend'])->name('tenants.extend');
+        Route::post('/brokers/{tenant}/open', [C\PlatformController::class, 'open'])->name('tenants.open');
+        Route::post('/brokers/{tenant}/reset-owner', [C\PlatformController::class, 'resetOwner'])->name('tenants.reset');
+        Route::post('/brokers/{tenant}/payments', [C\PlatformController::class, 'recordPayment'])->name('tenants.payment');
+        Route::delete('/brokers/{tenant}', [C\PlatformController::class, 'destroy'])->name('tenants.destroy');
+        Route::post('/leave', [C\PlatformController::class, 'leave'])->name('leave');
+        Route::get('/plans', [C\PlatformController::class, 'plans'])->name('plans');
+        Route::post('/plans', [C\PlatformController::class, 'savePlan'])->name('plans.store');
+        Route::put('/plans/{plan}', [C\PlatformController::class, 'savePlan'])->name('plans.update');
+        Route::get('/payments', [C\PlatformController::class, 'payments'])->name('payments');
+        Route::get('/settings/{tab?}', [C\PlatformController::class, 'settings'])->name('settings');
+        Route::post('/settings/{tab}', [C\PlatformController::class, 'saveSettings'])->name('settings.save');
+    });
     Route::post('/notifications/read', [C\NotificationController::class, 'readAll'])->name('notifications.read');
 
     // Leads (partners see only their own)

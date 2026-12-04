@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 
 class Lead extends Model
 {
+    use BelongsToTenant;
     public const STAGES = ['new', 'contacted', 'visit', 'negotiation', 'won', 'lost'];
     public const SOURCES = ['walk_in', 'phone', 'whatsapp', 'website', 'meta_ad', 'instagram', 'facebook', 'portal', 'referral', 'partner'];
     public const TEMPS = ['hot', 'warm', 'cold'];

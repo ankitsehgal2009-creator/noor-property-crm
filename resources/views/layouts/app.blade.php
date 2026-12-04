@@ -1,11 +1,13 @@
 @php
     $cur = \App\Support\Theme::current();
     $menu = \App\Support\Menu::items(auth()->user());
-    $groups = ['work' => __('Workspace'), 'grow' => __('Grow'), 'tools' => __('Tools')];
+    $groups = ['work' => __('Workspace'), 'grow' => __('Grow'), 'tools' => __('Tools'), 'platform' => __('Platform')];
     $active = $active ?? '';
     $unread = \App\Models\InboxNotification::where('user_id', auth()->id())->whereNull('read_at')->count();
     $logo = \App\Models\Setting::get('logo');
-    $biz = \App\Models\Setting::get('business_name', 'NOOR Property');
+    $biz = \App\Support\Branding::appName();
+    $tagline = \App\Models\Setting::get('brand_tagline') ?: __('Property CRM');
+    $viewing = auth()->user()->isSuperAdmin() ? \App\Support\Tenancy::current() : null;
 @endphp
 <!doctype html>
 <html lang="{{ app()->getLocale() }}" style="{{ \App\Support\Theme::cssVars($cur) }}" data-theme="{{ $cur['key'] }}" data-mode="{{ $cur['theme']['mode'] }}">
@@ -19,11 +21,10 @@
 <meta name="robots" content="noindex">
 <title>{{ $title ?? __('Dashboard') }} · {{ $biz }}</title>
 <link rel="manifest" href="{{ route('pwa.manifest') }}">
-<link rel="icon" href="{{ $logo ? asset('storage/'.$logo) : asset('favicon.ico') }}">
+<link rel="icon" href="{{ \App\Support\Branding::favicon() }}">
 <link rel="apple-touch-icon" href="{{ $logo ? asset('storage/'.$logo) : asset('icon-192.png') }}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ \App\Support\Version::current() }}">
+{!! \App\Support\Branding::head() !!}
 @stack('head')
 </head>
 <body>
@@ -44,7 +45,7 @@
     <nav class="rail" aria-label="{{ __('Main menu') }}">
         <a href="{{ route('dashboard') }}" class="brand">
             <span class="brand-mark">@if($logo)<img src="{{ asset('storage/'.$logo) }}" alt="">@else{{ mb_substr($biz, 0, 1) }}@endif</span>
-            <div><b>{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::limit($biz, 16, '')) }}</b><span>{{ __('Property CRM') }}</span></div>
+            <div><b>{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::limit($biz, 16, '')) }}</b><span>{{ $tagline }}</span></div>
         </a>
         @foreach($groups as $g => $label)
             @php $items = array_filter($menu, fn($i) => $i['group'] === $g); @endphp
@@ -61,7 +62,7 @@
         <form method="POST" action="{{ route('logout') }}" style="margin-top:8px">@csrf
             <button class="nav" style="all:unset;display:flex;align-items:center;gap:12px;min-height:42px;padding:8px 10px;cursor:pointer;border-radius:12px;font-size:14px" title="{{ __('Log out') }}"><x-icon name="logout"/><span>{{ __('Log out') }}</span></button>
         </form>
-        <div class="rail-foot">{{ __('Designed & Developed By') }} Er. Ankit Sehgal · v{{ \App\Support\Version::current() }}</div>
+        <div class="rail-foot">@include('partials.credit') · v{{ \App\Support\Version::current() }}</div>
     </nav>
 
     <main class="main" id="main">
@@ -85,13 +86,17 @@
             </div>
         </div>
 
+        @if($viewing)<div class="alert viewing" role="status"><span>{{ __('You are inside :b’s CRM as the platform admin.', ['b' => $viewing->name]) }} <span class="chip">{{ __(ucfirst($viewing->state())) }}</span></span>
+            <span class="row" style="gap:6px"><a class="btn sm" href="{{ route('platform.tenants.show', $viewing) }}">{{ __('Broker details') }}</a><form method="POST" action="{{ route('platform.leave') }}">@csrf<button class="btn sm primary">{{ __('Back to platform') }}</button></form></span></div>@endif
+        @php $tn = auth()->user()->isSuperAdmin() ? null : \App\Support\Tenancy::current(); $left = $tn?->daysLeft(); @endphp
+        @if($tn && $left !== null && $left <= 7 && auth()->user()->isOwner() && ! request()->routeIs('billing.*'))<div class="alert {{ $left < 0 ? 'bad' : 'wait' }}" role="status">{{ $left < 0 ? __('Your plan has ended. Renew to avoid the CRM locking.') : ($tn->onTrial() ? __('Your free trial ends in :n days.', ['n' => max(0, $left)]) : __('Your plan ends in :n days.', ['n' => max(0, $left)])) }} <a href="{{ route('billing.index') }}"><b>{{ __('Renew now') }}</b></a></div>@endif
         @if(session('ok'))<div class="alert ok" role="status">{{ session('ok') }}</div>@endif
         @if(session('bad'))<div class="alert bad" role="alert">{{ session('bad') }}</div>@endif
         @if($errors->any())<div class="alert bad" role="alert">{{ $errors->first() }}</div>@endif
 
         @yield('content')
 
-        <div class="credit">{{ __('Designed & Developed By') }} Er. Ankit Sehgal</div>
+        <div class="credit">@include('partials.credit')</div>
     </main>
 </div>
 

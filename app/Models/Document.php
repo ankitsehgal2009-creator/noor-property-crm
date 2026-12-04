@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 
 class Document extends Model
 {
+    use BelongsToTenant;
     public const TYPES = ['brochure', 'kyc', 'title', 'agreement', 'receipt', 'noc', 'registry', 'possession', 'other'];
     public const STATUSES = ['not_started', 'pending', 'received', 'verified', 'needs_approval', 'approved', 'changes_requested', 'sent'];
 

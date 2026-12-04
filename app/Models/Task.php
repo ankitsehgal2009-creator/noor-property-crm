@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 
 class Task extends Model
 {
+    use BelongsToTenant;
     protected $fillable = ['kind', 'title', 'notes', 'lead_id', 'property_id', 'deal_id', 'assigned_to', 'due_at', 'done_at', 'priority', 'notified', 'created_by'];
 
     protected function casts(): array

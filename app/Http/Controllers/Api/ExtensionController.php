@@ -20,7 +20,7 @@ class ExtensionController extends Controller
     public function login(Request $request)
     {
         $data = $request->validate(['email' => 'required|email', 'password' => 'required|string', 'device' => 'nullable|string|max:120']);
-        $user = User::where('email', $data['email'])->first();
+        $user = User::withoutGlobalScope('tenant')->where('email', $data['email'])->first();
         if (! $user || ! Hash::check($data['password'], $user->password)) {
             return response()->json(['ok' => false, 'error' => 'invalid', 'message' => __('Email or password is wrong.')], 422);
         }
@@ -30,6 +30,11 @@ class ExtensionController extends Controller
         if (! $user->canCapture()) {
             return response()->json(['ok' => false, 'error' => 'forbidden', 'message' => __('Your login cannot use Property Capture. Ask the owner.')], 403);
         }
+        $tenant = $user->tenant_id ? \App\Models\Tenant::find($user->tenant_id) : null;
+        if (! $tenant || ! $tenant->canUse()) {
+            return response()->json(['ok' => false, 'error' => 'subscription', 'message' => __('Your NOOR subscription has ended or is paused. Renew it in the CRM under Billing.')], 402);
+        }
+        \App\Support\Tenancy::set($tenant);
         [, $plain] = ExtToken::issue($user, 'session', $data['device'] ?? 'Chrome');
         AuditLog::record('capture.extension_login', null, ['user' => $user->id]);
         return response()->json(Capture::profile($user) + ['token' => $plain]);

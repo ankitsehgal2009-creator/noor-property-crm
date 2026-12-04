@@ -10,7 +10,9 @@
     if (auth()->user()->isPartner()) {
         $tabs = [['leads', __('My leads'), 'leads.index', 'leads'], ['inventory', __('Stock'), 'properties.index', 'inventory']];
     }
-    if (! \App\Support\Feature::on('whatsapp')) {
+    if (auth()->user()->isSuperAdmin() && ! \App\Support\Tenancy::current()) {
+        $tabs = [['platform', __('Platform'), 'platform.overview', 'platform'], ['brokers', __('Brokers'), 'platform.tenants', 'contacts'], ['payments', __('Payments'), 'platform.payments', 'billing'], ['plans', __('Plans'), 'platform.plans', 'plans']];
+    } elseif (! \App\Support\Feature::on('whatsapp')) {
         $tabs = array_values(array_filter($tabs, fn($t) => $t[0] !== 'whatsapp'));
         $tabs[] = ['tasks', __('Tasks'), 'tasks.index', 'tasks'];
     }
@@ -18,7 +20,7 @@
 <nav class="bnav nav-{{ $style }}" aria-label="{{ __('Bottom menu') }}">
     <div class="bnav-bar">
         @foreach($tabs as $i => $t)
-            @if($center && $i === 2)
+            @if($center && $i === 2 && \App\Support\Tenancy::current())
                 <a href="{{ route('leads.create') }}" class="fab" aria-label="{{ __('Add lead') }}"><x-icon name="plus" :size="24" :stroke="2.4"/><span>{{ __('Add') }}</span></a>
             @endif
             <a href="{{ route($t[2]) }}" class="{{ $active === $t[0] ? 'on' : '' }}" @if($active === $t[0]) aria-current="page" @endif>

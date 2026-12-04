@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 
 class CapturedListing extends Model
 {
+    use BelongsToTenant;
     protected $fillable = ['url_hash', 'url', 'portal', 'title', 'price_text', 'price', 'bhk', 'area_text', 'area', 'area_unit', 'rate', 'property_type', 'purpose',
         'location', 'sector', 'possession', 'posted_by', 'contact_name', 'phones', 'image', 'description', 'extra', 'status', 'property_id', 'contact_id',
         'captured_by', 'times_seen', 'previous_price', 'last_seen_at'];

@@ -21,7 +21,9 @@ class Capture
     public static function monthlyLimit(): ?int
     {
         $v = Setting::get('capture_monthly_limit');
-        return is_numeric($v) && (int) $v > 0 ? (int) $v : null;
+        $own = is_numeric($v) && (int) $v > 0 ? (int) $v : null;
+        $plan = Limits::max('capture_monthly');
+        return $plan === null ? $own : ($own === null ? $plan : min($own, $plan));
     }
 
     public static function usedThisMonth(): int
@@ -34,7 +36,7 @@ class Capture
         $limit = static::monthlyLimit();
         $used = static::usedThisMonth();
         $on = Feature::on('capture');
-        return ['allowed' => $on, 'plan' => Setting::get('business_short') ?: 'NOOR', 'monthly_limit' => $limit, 'used' => $used,
+        return ['allowed' => $on, 'plan' => Tenancy::current()?->plan?->name ?: (Setting::get('business_short') ?: 'NOOR'), 'monthly_limit' => $limit, 'used' => $used,
             'remaining' => $limit === null ? null : max(0, $limit - $used), 'resets_on' => now()->startOfMonth()->addMonth()->toDateString(),
             'reason' => $on ? null : __('Property Capture is switched off. Ask your admin to turn it on.'), 'upgrade_url' => route('capture.extension')];
     }

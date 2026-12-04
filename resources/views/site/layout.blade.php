@@ -17,10 +17,10 @@
 @isset($ogImage)<meta property="og:image" content="{{ $ogImage }}">@endisset
 @if($S('gsc_verification'))<meta name="google-site-verification" content="{{ $S('gsc_verification') }}">@endif
 @isset($noindex)<meta name="robots" content="noindex">@endisset
-<link rel="icon" href="{{ $logo ? asset('storage/'.$logo) : asset('favicon.ico') }}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="{{ \App\Support\Branding::favicon() }}">
 <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ \App\Support\Version::current() }}">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&display=swap">
+{!! \App\Support\Branding::head(true) !!}
 @stack('head')
 @if($S('google_analytics_id'))<script async src="https://www.googletagmanager.com/gtag/js?id={{ $S('google_analytics_id') }}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config',@json($S('google_analytics_id')));</script>@endif
 </head>
@@ -45,7 +45,7 @@
         <div><b class="serif" style="font-size:18px">{{ $biz }}</b><div>{{ $S('business_address') }}</div><div>{{ $S('business_phone') }} · {{ $S('business_email') }}</div></div>
         <div class="row">@foreach(['site_instagram' => 'Instagram', 'site_facebook' => 'Facebook', 'site_youtube' => 'YouTube'] as $k => $n)@if($S($k))<a href="{{ $S($k) }}" target="_blank" rel="noopener">{{ $n }}</a>@endif @endforeach<a href="{{ route('public.privacy') }}">{{ __('Privacy') }}</a><a href="{{ route('login') }}">{{ __('Staff login') }}</a></div>
     </div>
-    <div style="max-width:1200px;margin:16px auto 0;font-size:12px;opacity:.75">© {{ date('Y') }} {{ $biz }} · {{ __('Prices and availability can change. Please confirm before booking.') }} · {{ __('Designed & Developed By') }} Er. Ankit Sehgal</div>
+    <div style="max-width:1200px;margin:16px auto 0;font-size:12px;opacity:.75">© {{ date('Y') }} {{ $biz }} · {{ __('Prices and availability can change. Please confirm before booking.') }} · @include('partials.credit')</div>
 </footer>
 @if($wa)<a class="wa-float" href="{{ \App\Services\WhatsAppService::link($wa, __('Hello, I want to know about properties.')) }}" target="_blank" rel="noopener" aria-label="WhatsApp"><x-icon name="whatsapp" :size="28"/></a>@endif
 <script src="{{ asset('js/app.js') }}?v={{ \App\Support\Version::current() }}" defer></script>

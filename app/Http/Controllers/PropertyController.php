@@ -70,6 +70,7 @@ class PropertyController extends Controller
     public function store(Request $request)
     {
         abort_if($this->user()->isPartner(), 403);
+        \App\Support\Limits::guard('max_properties');
         $data = $this->prepare($request, $request->validate($this->rules()));
         $data['created_by'] = $this->user()->id;
         $p = Property::create($data);

@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 
 class AutomationRule extends Model
 {
+    use BelongsToTenant;
     public const TRIGGERS = [
         'lead_created' => 'A new lead is added',
         'lead_stale' => 'Lead not contacted for some days',

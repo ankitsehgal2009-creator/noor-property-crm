@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 
 class Campaign extends Model
 {
+    use BelongsToTenant;
     protected $fillable = ['channel', 'name', 'status', 'property_id', 'template_id', 'audience', 'creative', 'daily_budget', 'total_budget',
         'spend', 'reach', 'clicks', 'leads_count', 'sent', 'objective', 'meta_campaign_id', 'meta_adset_id', 'meta_ad_id', 'meta_form_id',
         'error', 'starts_at', 'ends_at', 'created_by', 'approved_by'];

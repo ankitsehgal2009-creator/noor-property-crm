@@ -1,0 +1,57 @@
+/* NOOR Property Connector — neutral styles that sit inside any Divi / WordPress theme. Accent comes from the CRM. */
+.noor{--noor-accent:#C2560E;--noor-radius:14px;--noor-ink:#1E1B18;--noor-muted:#6b635b;--noor-line:#ece6dd;box-sizing:border-box;color:inherit}
+.noor *,.noor *::before,.noor *::after{box-sizing:border-box}
+.noor-grid{display:grid;gap:22px;grid-template-columns:repeat(var(--noor-cols,3),minmax(0,1fr))}
+.noor-cols-1{--noor-cols:1}.noor-cols-2{--noor-cols:2}.noor-cols-3{--noor-cols:3}.noor-cols-4{--noor-cols:4}
+@media(max-width:980px){.noor-grid{--noor-cols:2!important}}@media(max-width:600px){.noor-grid{--noor-cols:1!important}}
+.noor-card{background:#fff;border-radius:var(--noor-radius);overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.noor-style-shadow .noor-card{box-shadow:0 6px 22px rgba(30,20,10,.08)}.noor-style-shadow .noor-card:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(30,20,10,.12)}
+.noor-style-border .noor-card{border:1px solid var(--noor-line)}.noor-style-flat .noor-card{background:transparent}
+.noor-card-img{position:relative;display:block;aspect-ratio:4/3;background:linear-gradient(135deg,#efe8de,#d9cfc2);overflow:hidden}
+.noor-card-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}.noor-card:hover .noor-card-img img{transform:scale(1.04)}
+.noor-badges{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap}.noor-badges-inline{position:static;margin-bottom:8px;align-items:center}
+.noor-badge{background:var(--noor-accent);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;line-height:1.5}
+.noor-badge-type{background:rgba(255,255,255,.92);color:var(--noor-ink)}.noor-badges-inline .noor-badge-type{background:#f3eee7}
+.noor-badge-sold{background:#7f1d1d}.noor-badge-hold{background:#92400e}
+.noor-code{font-size:12px;color:var(--noor-muted)}
+.noor-card-body{padding:14px 16px 18px;display:flex;flex-direction:column;gap:4px}
+.noor-style-overlay .noor-card{position:relative}.noor-style-overlay .noor-card-img{aspect-ratio:3/4}.noor-style-overlay .noor-card-body{position:absolute;inset:auto 0 0 0;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff}
+.noor-style-overlay .noor-card-title a,.noor-style-overlay .noor-loc,.noor-style-overlay .noor-facts span{color:#fff}
+.noor-price{font-weight:800;font-size:1.25em;color:var(--noor-accent);line-height:1.3}.noor-price small{font-weight:600;font-size:.62em;color:var(--noor-muted)}
+.noor-price-lg{font-size:1.9em;margin:6px 0 14px}
+.noor-card-title{font-size:1.05em;margin:0;line-height:1.35;padding:0}.noor-card-title a{color:var(--noor-ink);text-decoration:none}
+.noor-loc{color:var(--noor-muted);font-size:.92em}
+.noor-facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.noor-facts span{font-size:12px;background:#f5f1eb;padding:3px 9px;border-radius:12px;color:var(--noor-ink)}
+.noor-pages{display:flex;gap:6px;justify-content:center;margin-top:26px;flex-wrap:wrap}.noor-pages a,.noor-pages span{min-width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid var(--noor-line);text-decoration:none;color:var(--noor-ink)}
+.noor-pages .on{background:var(--noor-accent);color:#fff;border-color:var(--noor-accent)}
+.noor-empty,.noor-notice{padding:18px;border-radius:var(--noor-radius);background:#faf6f0;border:1px dashed #e0d5c6}
+.noor-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--noor-accent);color:#fff!important;border:0;border-radius:calc(var(--noor-radius) - 4px);padding:12px 20px;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;line-height:1.2}
+.noor-btn:hover{filter:brightness(1.08)}.noor-btn-block{width:100%;margin-top:8px}.noor-btn-wa{background:#1fa855}
+.noor-search{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end;background:#fff;padding:14px;border-radius:var(--noor-radius);box-shadow:0 6px 22px rgba(30,20,10,.08);margin-bottom:24px}
+.noor-search label,.noor-enquiry label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--noor-muted);margin:0}
+.noor-search select,.noor-search input,.noor-enquiry input,.noor-enquiry textarea{width:100%;padding:11px 12px;border:1px solid var(--noor-line);border-radius:10px;font:inherit;font-size:15px;color:var(--noor-ink);background:#fff}
+.noor-search .noor-btn{height:46px}
+.noor-enquiry{display:flex;flex-direction:column;gap:10px}.noor-enquiry .noor-check{flex-direction:row;align-items:flex-start;gap:8px;font-weight:500}.noor-enquiry .noor-check input{width:auto;margin-top:3px}
+.noor-hp{position:absolute!important;left:-9999px!important}
+.noor-msg{margin:0;font-weight:600}.noor-msg.ok{color:#15803d}.noor-msg.bad{color:#b91c1c}
+.noor-h2{font-size:1.3em;margin:26px 0 10px;padding:0}.noor-h3{font-size:1.15em;margin:0;padding:0}
+.noor-title{font-size:2em;line-height:1.2;margin:0 0 4px;padding:0}
+.noor-gallery{margin-bottom:22px}.noor-gallery-main{width:100%;max-height:560px;object-fit:cover;border-radius:var(--noor-radius);display:block;background:#eee}
+.noor-gallery-empty{aspect-ratio:16/7;border-radius:var(--noor-radius);background:linear-gradient(135deg,#efe8de,#d9cfc2);display:flex;align-items:center;justify-content:center;color:var(--noor-muted)}
+.noor-thumbs{display:flex;gap:8px;margin-top:8px;overflow-x:auto}.noor-thumbs button{border:2px solid transparent;padding:0;border-radius:10px;overflow:hidden;cursor:pointer;flex:0 0 96px;height:68px;background:none}
+.noor-thumbs button.on{border-color:var(--noor-accent)}.noor-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.noor-property-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start}
+@media(max-width:900px){.noor-property-grid{grid-template-columns:1fr}}
+.noor-property-side{position:sticky;top:90px}.noor-box{background:#fff;border-radius:var(--noor-radius);box-shadow:0 6px 22px rgba(30,20,10,.08);padding:20px}.noor-box .noor-h2{margin-top:0}
+.noor-specs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0}.noor-specs div{background:#f8f4ee;border-radius:10px;padding:10px 12px}
+.noor-specs dt{font-size:12px;color:var(--noor-muted);margin:0}.noor-specs dd{margin:2px 0 0;font-weight:700}
+.noor-breakdown{width:100%;border-collapse:collapse;margin:0}.noor-breakdown td{padding:9px 0;border-bottom:1px solid var(--noor-line)}.noor-breakdown td:last-child{text-align:right;white-space:nowrap}
+.noor-breakdown .noor-total td{font-weight:800;border-bottom:0;font-size:1.1em}
+.noor-small{font-size:12px;color:var(--noor-muted)}
+.noor-amenities{columns:2;padding-left:18px}.noor-video{margin-top:18px}.noor-video iframe{width:100%;aspect-ratio:16/9;height:auto}
+.noor-map{width:100%;height:320px;border:0;border-radius:var(--noor-radius);margin-top:18px}
+.noor-areas{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.noor-area{display:flex;flex-direction:column;padding:16px;border-radius:var(--noor-radius);background:#fff;box-shadow:0 4px 16px rgba(30,20,10,.07);text-decoration:none;color:var(--noor-ink);border-left:4px solid var(--noor-accent)}
+.noor-area span{font-size:13px;color:var(--noor-muted)}
+.noor-gallery-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.noor-gallery-grid img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
+.noor-box .noor-enquiry{margin-top:16px;padding-top:16px;border-top:1px solid var(--noor-line)}

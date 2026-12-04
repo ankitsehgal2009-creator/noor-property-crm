@@ -11,8 +11,8 @@ class PwaController extends Controller
     {
         $logo = Setting::get('logo');
         return response()->json([
-            'name' => Setting::get('business_name', 'NOOR Property').' CRM',
-            'short_name' => Setting::get('business_short', 'NOOR CRM'),
+            'name' => \App\Support\Branding::appName(),
+            'short_name' => \App\Support\Branding::shortName(),
             'start_url' => '/app',
             'display' => 'standalone',
             'background_color' => '#E4DDD3',

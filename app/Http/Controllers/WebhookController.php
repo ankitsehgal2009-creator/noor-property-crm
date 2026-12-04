@@ -18,8 +18,28 @@ use Illuminate\Http\Request;
  */
 class WebhookController extends Controller
 {
-    public function verify(Request $request)
+    /** Finds the broker for a webhook: from the URL (/webhooks/whatsapp/{broker}) or by matching an id in the payload to a broker setting. */
+    private function useTenant(?string $slug, string $key, ?string $value): void
     {
+        if ($slug && ($t = \App\Models\Tenant::where('slug', $slug)->first())) {
+            \App\Support\Tenancy::set($t);
+            return;
+        }
+        if ($value) {
+            $row = Setting::whereNotNull('tenant_id')->where('key', $key)->get()->first(fn ($r) => trim((string) json_decode((string) $r->value, true)) === (string) $value);
+            if ($row) {
+                \App\Support\Tenancy::set(\App\Models\Tenant::find($row->tenant_id));
+            }
+        }
+    }
+
+    public function verify(Request $request, ?string $tenant = null)
+    {
+        if ($tenant) {
+            $this->useTenant($tenant, '', null);
+        } elseif (($tok = (string) $request->query('hub_verify_token')) !== '') {
+            $this->useTenant(null, 'webhook_verify_token', $tok);
+        }
         if ($request->query('hub_mode') === 'subscribe' && hash_equals((string) Setting::get('webhook_verify_token', ''), (string) $request->query('hub_verify_token'))) {
             return response((string) $request->query('hub_challenge'), 200);
         }
@@ -36,8 +56,9 @@ class WebhookController extends Controller
         return hash_equals($expected, (string) $request->header('X-Hub-Signature-256'));
     }
 
-    public function whatsapp(Request $request)
+    public function whatsapp(Request $request, ?string $tenant = null)
     {
+        $this->useTenant($tenant, 'wa_phone_number_id', data_get($request->input('entry'), '0.changes.0.value.metadata.phone_number_id'));
         if (! $this->signed($request)) {
             return response('Invalid signature', 401);
         }
@@ -79,8 +100,9 @@ class WebhookController extends Controller
         return response()->json(['ok' => true]);
     }
 
-    public function meta(Request $request)
+    public function meta(Request $request, ?string $tenant = null)
     {
+        $this->useTenant($tenant, 'meta_page_id', (string) data_get($request->input('entry'), '0.id'));
         if (! $this->signed($request)) {
             return response('Invalid signature', 401);
         }

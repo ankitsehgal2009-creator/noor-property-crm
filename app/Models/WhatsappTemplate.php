@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 
 class WhatsappTemplate extends Model
 {
+    use BelongsToTenant;
     protected $fillable = ['name', 'language', 'category', 'body', 'meta_status', 'rejection_reason'];
 
     /** Fill {name}, {property}, {price}, {link}, {broker}, {time} placeholders for click-to-chat messages. */

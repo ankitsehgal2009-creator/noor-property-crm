@@ -18,6 +18,8 @@ class SmokeTest extends TestCase
         parent::setUp();
         $this->seed();
         \Illuminate\Support\Facades\Cache::flush();
+        // Work inside the demo broker, as the app does for a signed-in broker user.
+        \App\Support\Tenancy::set(\App\Models\Tenant::where('slug', 'noor-property')->first());
     }
 
     private function pagesFor(string $role): array
@@ -31,7 +33,7 @@ class SmokeTest extends TestCase
             '/app/calculators?rate=40000&area=250&plc=5&conv_value=10&conv_unit=marla', '/app/assistant', '/app/whatsapp', '/app/whatsapp/919876500001',
             '/app/properties/create', "/app/properties/{$prop->id}/edit", '/app/deals', "/app/deals/{$deal->id}", "/app/deals/{$deal->id}/edit", '/app/deals/create',
             '/app/campaigns', '/app/campaigns/create', '/app/campaigns/create?channel=whatsapp', '/app/marketing'];
-        $owner = ['/app/automations', '/app/automations/create', '/app/partners', '/app/reports', '/app/owner'];
+        $owner = ['/app/automations', '/app/automations/create', '/app/partners', '/app/reports', '/app/owner', '/app/branding', '/app/billing'];
         foreach (array_keys(\App\Http\Controllers\SettingsController::TABS) as $t) {
             $owner[] = "/app/settings/{$t}";
         }
@@ -59,9 +61,10 @@ class SmokeTest extends TestCase
     public function test_every_role_can_open_its_pages(): void
     {
         foreach (['super_admin', 'owner', 'staff', 'partner'] as $role) {
-            $user = User::where('role', $role)->first();
+            $user = User::withoutGlobalScope('tenant')->where('role', $role)->first();
+            $session = $role === 'super_admin' ? ['admin_tenant_id' => \App\Models\Tenant::first()->id] : [];
             foreach ($this->pagesFor($role) as $url) {
-                $res = $this->actingAs($user)->get($url);
+                $res = $this->actingAs($user)->withSession($session)->get($url);
                 $this->assertTrue($res->isOk(), "{$role} {$url} returned ".$res->status()."\n".($res->exception ? $res->exception->getMessage()." @ ".$res->exception->getFile().":".$res->exception->getLine() : ""));
             }
         }

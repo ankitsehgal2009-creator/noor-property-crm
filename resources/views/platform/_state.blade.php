@@ -1,0 +1,1 @@
+@php $st = $t->state(); @endphp<span class="chip {{ ['active' => 'ok', 'trial' => '', 'grace' => 'wait', 'expired' => 'bad', 'suspended' => 'grey'][$st] ?? '' }}">{{ __(['active' => 'Active', 'trial' => 'Trial', 'grace' => 'Grace period', 'expired' => 'Expired', 'suspended' => 'Paused'][$st] ?? $st) }}</span>

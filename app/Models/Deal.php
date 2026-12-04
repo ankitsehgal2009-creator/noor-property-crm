@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 
 class Deal extends Model
 {
+    use BelongsToTenant;
     public const STAGES = ['token', 'agreement', 'payments', 'registry', 'handover', 'closed', 'cancelled'];
 
     protected $fillable = ['lead_id', 'property_id', 'client_name', 'client_phone', 'deal_value', 'commission_pct', 'commission_amount',

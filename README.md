@@ -4,6 +4,16 @@ Broker CRM, public property website and marketing platform for a property broker
 
 Designed & Developed By Er. Ankit Sehgal.
 
+## Platform (multi-broker SaaS)
+
+- **Platform admin** (super admin): brokers list with status (trial, active, grace, expired, paused), add a broker (owner login made for you), open any broker's CRM, quick-extend, record UPI / bank / cash payments, reset the owner password, pause or delete an account.
+- **Plans**: price per month and year, trial days, limits (logins, properties, leads, AI tokens, captured listings), which modules are included, white label, custom domain, shown on the pricing page or not.
+- **Subscriptions & payments**: brokers renew from **Billing** with Razorpay (order + signature check + webhook for closed browsers), GST invoices with your details, reminders 7/3/1 days before the end, grace days, then the CRM locks to Billing only. Payments list with CSV export. MRR and collections on the platform overview.
+- **Sign-up**: optional public pricing page and free-trial sign-up on the main domain.
+- **Branding & look** (per broker, with platform defaults): app name, short name, tagline, logo, favicon, login page background, title and message, body / heading / Hindi fonts (Google Fonts), text size, heading size, text weight, theme, accent preset or any colour, phone menu style, corner roundness, footer text, change any wording in English and Hindi, custom CSS (platform admin and white-label plans). Live preview.
+- **Data separation**: every table carries the broker id; every query, upload, webhook, token and setting is scoped to one broker.
+- **WordPress / Divi website**: the **NOOR Property Connector** plugin (`resources/wordpress`) shows the broker's listings on their own WordPress site — Divi modules, shortcodes, property pages, search, enquiry form into the CRM, SEO, sitemap, automatic refresh when a listing changes.
+
 ## Modules
 
 - **Dashboard (Today)**: follow-ups due, new leads by source, site visits, pipeline, to-do, plot price calculator.

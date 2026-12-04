@@ -34,21 +34,25 @@ class InstallCommand extends Command
         $this->call('migrate', ['--force' => true]);
         Artisan::call('storage:link');
 
-        if (! User::where('role', 'super_admin')->exists()) {
-            $email = $this->ask('Developer (super admin) email', 'ankitsehgal2009@gmail.com');
-            $pw = $this->secret('Developer password (min 8)') ?: Str::password(12, symbols: false);
+        if (! User::withoutGlobalScope('tenant')->where('role', 'super_admin')->exists()) {
+            $email = $this->ask('Platform admin (super admin) email', 'ankitsehgal2009@gmail.com');
+            $pw = $this->secret('Platform admin password (min 8)') ?: Str::password(12, symbols: false);
             User::create(['name' => 'Er. Ankit Sehgal', 'email' => $email, 'password' => $pw, 'role' => 'super_admin']);
         }
-        if (! User::where('role', 'owner')->exists()) {
-            $name = $this->ask('Broker owner name');
-            $email = $this->ask('Broker owner login email');
-            $pw = Str::password(10, symbols: false);
-            User::create(['name' => $name, 'email' => $email, 'password' => $pw, 'role' => 'owner']);
-            $this->warn("Owner login: {$email} / {$pw}  (ask them to change it in My profile)");
-            Setting::put('business_name', $this->ask('Business name', 'NOOR Property'));
-            Setting::put('business_city', $this->ask('City', 'New Chandigarh'));
-        }
+        // Platform defaults and the Starter / Pro / Agency plans
         $this->call('db:seed', ['--class' => 'Database\\Seeders\\DefaultsSeeder', '--force' => true]);
+        Setting::putPlatform('platform_name', $this->ask('Platform name (shown to brokers)', Setting::platform('platform_name', 'NOOR Property CRM')));
+        if (! \App\Models\Tenant::exists() && $this->confirm('Create the first broker account now?', true)) {
+            [$tenant, $owner, $pw] = app(\App\Services\TenantProvisioner::class)->create([
+                'business_name' => $this->ask('Broker business name', 'NOOR Property'), 'owner_name' => $this->ask('Broker owner name'),
+                'email' => $this->ask('Broker owner login email'), 'city' => $this->ask('City', 'New Chandigarh'),
+                'plan_id' => \App\Models\Plan::where('slug', 'pro')->value('id'), 'trial_days' => 0, 'subscription_ends_at' => now()->addYear(),
+            ]);
+            $this->warn("Owner login: {$owner->email} / {$pw}  (ask them to change it in My profile)");
+            if ($this->confirm('Show this broker’s website on the main domain?', true)) {
+                Setting::putPlatform('platform_default_tenant_id', $tenant->id);
+            }
+        }
         if ($this->option('demo')) {
             $this->call('db:seed', ['--class' => 'Database\\Seeders\\DemoSeeder', '--force' => true]);
         }

@@ -31,7 +31,7 @@ class AdminController extends Controller
             $from = $request->query('period') === '7d' ? now()->subDays(7) : now()->startOfMonth();
             $logs = AiUsageLog::where('created_at', '>=', $from)->when($request->provider, fn ($q, $p) => $q->where('provider', $p));
             $data += [
-                'usage' => app(AiService::class)->usageThisMonth(), 'limit' => (int) Setting::get('ai_monthly_token_limit', 2000000),
+                'usage' => app(AiService::class)->usageThisMonth(), 'limit' => app(AiService::class)->limit(),
                 'byFeature' => (clone $logs)->selectRaw('feature, provider, count(*) calls, sum(input_tokens + output_tokens) tokens, sum(cost_inr) cost')->groupBy('feature', 'provider')->orderByDesc('tokens')->get(),
                 'byUser' => (clone $logs)->with('user')->selectRaw('user_id, count(*) calls, sum(input_tokens + output_tokens) tokens, sum(cost_inr) cost')->groupBy('user_id')->orderByDesc('tokens')->get(),
                 'recent' => (clone $logs)->with('user')->latest()->limit(25)->get(),

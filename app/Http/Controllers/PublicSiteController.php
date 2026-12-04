@@ -17,11 +17,15 @@ class PublicSiteController extends Controller
 {
     private function guard(): void
     {
-        abort_unless(Feature::on('public_site'), 404);
+        abort_unless(\App\Support\Tenancy::current() && Feature::on('public_site'), 404);
     }
 
     public function home()
     {
+        if (! \App\Support\Tenancy::current()) {
+            // Main platform domain with no broker chosen: the platform page with pricing and sign-up.
+            return view('platform-site.home', ['plans' => \App\Models\Plan::where('active', true)->where('is_public', true)->orderBy('sort')->get()]);
+        }
         $this->guard();
         return view('site.home', [
             'featured' => Property::public()->with('images')->where('status', 'available')->orderByDesc('featured')->latest()->limit(6)->get(),
@@ -75,21 +79,11 @@ class PublicSiteController extends Controller
 
     public function enquiry(Request $request)
     {
+        abort_unless(\App\Support\Tenancy::current(), 404);
         $data = $request->validate(['name' => 'required|string|max:100', 'phone' => 'required|string|min:10|max:15', 'message' => 'nullable|string|max:1000',
             'property_id' => 'nullable|exists:properties,id', 'consent' => 'nullable|boolean', 'want_visit' => 'nullable|boolean', 'website' => 'max:0']);
-        $phone = Lead::normalizePhone($data['phone']);
         $property = ! empty($data['property_id']) ? Property::find($data['property_id']) : null;
-        $lead = Lead::where('phone', $phone)->first();
-        if (! $lead) {
-            $lead = Lead::create(['name' => $data['name'], 'phone' => $phone, 'source' => 'website', 'property_id' => $property?->id, 'property_type' => $property?->type,
-                'preferred_sectors' => $property?->sector, 'notes' => $data['message'] ?? null, 'whatsapp_opt_in' => $request->boolean('consent'),
-                'opt_in_source' => $request->boolean('consent') ? 'website form consent' : null, 'opt_in_at' => $request->boolean('consent') ? now() : null]);
-            app(AutomationEngine::class)->fire('lead_created', $lead);
-        } elseif ($request->boolean('consent') && ! $lead->whatsapp_opt_in) {
-            $lead->update(['whatsapp_opt_in' => true, 'opt_in_source' => 'website form consent', 'opt_in_at' => now()]);
-        }
-        LeadActivity::create(['lead_id' => $lead->id, 'type' => 'system', 'body' => __('Website enquiry').($property ? ': '.$property->title : '').($request->boolean('want_visit') ? ' · '.__('wants a site visit') : '').(! empty($data['message']) ? "\n".$data['message'] : '')]);
-        InboxNotification::send($lead->assigned_to ?? \App\Models\User::where('role', 'owner')->value('id'), __('Website enquiry from :name', ['name' => $lead->name]), $property?->title, route('leads.show', $lead));
+        app(\App\Services\LeadIntake::class)->website($data + ['consent' => $request->boolean('consent'), 'want_visit' => $request->boolean('want_visit')], $property);
         return back()->with('ok', __('Thank you! We will call you shortly.'));
     }
 
@@ -101,11 +95,13 @@ class PublicSiteController extends Controller
 
     public function privacy()
     {
+        abort_unless(\App\Support\Tenancy::current(), 404);
         return view('site.privacy');
     }
 
     public function sitemap()
     {
+        $this->guard();
         $props = Property::public()->get(['slug', 'updated_at']);
         $sectors = Property::public()->whereNotNull('sector')->distinct()->pluck('sector');
         return response()->view('site.sitemap', compact('props', 'sectors'))->header('Content-Type', 'application/xml');

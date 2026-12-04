@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 
 class PropertyImage extends Model
 {
+    use BelongsToTenant;
     protected $fillable = ['property_id', 'original_path', 'path', 'thumb_path', 'alt', 'sort'];
 
     public function property() { return $this->belongsTo(Property::class); }

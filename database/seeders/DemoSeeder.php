@@ -18,12 +18,23 @@ class DemoSeeder extends Seeder
 {
     public function run(): void
     {
-        $admin = User::firstOrCreate(['email' => 'admin@noor.test'], ['name' => 'Er. Ankit Sehgal', 'password' => 'password', 'role' => 'super_admin']);
-        $owner = User::firstOrCreate(['email' => 'owner@noor.test'], ['name' => 'Rahul Sharma', 'password' => 'password', 'role' => 'owner', 'phone' => '9800000001']);
+        User::withoutGlobalScope('tenant')->firstOrCreate(['email' => 'admin@noor.test'], ['name' => 'Er. Ankit Sehgal', 'password' => 'password', 'role' => 'super_admin']);
+        $tenant = \App\Models\Tenant::where('slug', 'noor-property')->first();
+        if (! $tenant) {
+            [$tenant] = app(\App\Services\TenantProvisioner::class)->create(['business_name' => 'NOOR Property', 'slug' => 'noor-property', 'owner_name' => 'Rahul Sharma',
+                'email' => 'owner@noor.test', 'password' => 'password', 'phone' => '9800000001', 'city' => 'New Chandigarh',
+                'plan_id' => \App\Models\Plan::where('slug', 'pro')->value('id'), 'trial_days' => 0, 'subscription_ends_at' => now()->addYear()]);
+        }
+        \App\Support\Tenancy::run($tenant, fn () => $this->demo());
+    }
+
+    private function demo(): void
+    {
+        $owner = User::where('email', 'owner@noor.test')->first();
+        $owner->update(['phone' => '9800000001']);
         $s1 = User::firstOrCreate(['email' => 'gurpreet@noor.test'], ['name' => 'Gurpreet Kaur', 'password' => 'password', 'role' => 'staff']);
         $s2 = User::firstOrCreate(['email' => 'simran@noor.test'], ['name' => 'Simran Gill', 'password' => 'password', 'role' => 'staff']);
         $partner = User::firstOrCreate(['email' => 'partner@noor.test'], ['name' => 'Sandeep Kumar', 'company' => 'Kharar Realty', 'area' => 'Kharar', 'commission_pct' => 1, 'password' => 'password', 'role' => 'partner']);
-        \App\Models\Setting::putMany(['business_name' => 'NOOR Property', 'business_city' => 'New Chandigarh', 'business_phone' => '9800000001', 'business_whatsapp' => '9800000001']);
 
         if (Property::count()) {
             return;

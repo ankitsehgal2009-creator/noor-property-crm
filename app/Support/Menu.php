@@ -43,6 +43,11 @@ class Menu
         'download' => 'M12 4v12M7 11l5 5 5-5M4 20h16',
         'external' => 'M14 3h7v7M10 14L21 3M21 14v7H3V3h7',
         'capture' => 'M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M8 12h8M12 8v8',
+        'platform' => 'M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h6',
+        'billing' => 'M3 7h18v10H3zM3 11h18M7 15h3',
+        'plans' => 'M4 5h16v4H4zM4 11h10v4H4zM4 17h6v2H4z',
+        'globe' => 'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z',
+        'brush' => 'M14 4l6 6-8 8H6v-6l8-8zM4 20h4',
         'chev' => 'M9 6l6 6-6 6',
     ];
 
@@ -61,15 +66,36 @@ class Menu
             ['grow', 'campaigns', 'Ads & campaigns', 'campaigns.index', 'campaigns', ['super_admin', 'owner', 'staff'], 'ads'],
             ['grow', 'marketing', 'Marketing studio', 'marketing.index', 'marketing', ['super_admin', 'owner', 'staff'], 'marketing'],
             ['grow', 'capture', 'Captured properties', 'capture.index', 'capture', ['super_admin', 'owner', 'staff'], 'capture'],
-            ['grow', 'automations', 'Automations', 'automations.index', 'automations', ['super_admin', 'owner']],
+            ['grow', 'automations', 'Automations', 'automations.index', 'automations', ['super_admin', 'owner'], 'automations'],
+            ['grow', 'website', 'Website (WordPress)', 'website.index', 'globe', ['super_admin', 'owner'], 'wordpress'],
             ['grow', 'partners', 'Channel partners', 'partners.index', 'partners', ['super_admin', 'owner'], 'partners'],
             ['tools', 'assistant', 'AI assistant', 'assistant.index', 'assistant', null, 'ai'],
             ['tools', 'calculators', 'Calculators', 'calculators.index', 'calculators', null],
-            ['tools', 'reports', 'Reports', 'reports.index', 'reports', ['super_admin', 'owner']],
-            ['tools', 'owner', "Owner's view", 'owner.index', 'owner', ['super_admin', 'owner']],
+            ['tools', 'reports', 'Reports', 'reports.index', 'reports', ['super_admin', 'owner'], 'reports'],
+            ['tools', 'owner', "Owner's view", 'owner.index', 'owner', ['super_admin', 'owner'], 'reports'],
+            ['tools', 'branding', 'Branding & look', 'branding.index', 'brush', ['super_admin', 'owner']],
             ['tools', 'settings', 'Settings', 'settings.index', 'settings', ['super_admin', 'owner']],
-            ['tools', 'admin', 'Admin portal', 'admin.index', 'admin', ['super_admin']],
+            ['tools', 'billing', 'Billing & plan', 'billing.index', 'billing', ['owner']],
         ];
+        $platform = [
+            ['platform', 'platform', 'Platform overview', 'platform.overview', 'platform'],
+            ['platform', 'brokers', 'Brokers', 'platform.tenants', 'contacts'],
+            ['platform', 'plans', 'Plans', 'platform.plans', 'plans'],
+            ['platform', 'payments', 'Payments', 'platform.payments', 'billing'],
+            ['platform', 'platform_branding', 'Platform branding', 'branding.index', 'brush'],
+            ['platform', 'platform_settings', 'Platform settings', 'platform.settings', 'settings'],
+            ['platform', 'admin', 'Admin portal', 'admin.index', 'admin'],
+        ];
+        $inTenant = \App\Support\Tenancy::current() !== null;
+        if ($u && $u->isSuperAdmin()) {
+            $all = $inTenant ? array_values(array_filter($all, fn ($i) => $i[1] !== 'branding')) : [];
+            foreach ($platform as $p) {
+                if ($inTenant && $p[1] === 'platform_branding') {
+                    $p = ['platform', 'branding', 'Branding & look', 'branding.index', 'brush'];
+                }
+                $all[] = $p + [5 => ['super_admin']];
+            }
+        }
         $out = [];
         foreach ($all as $i) {
             $roles = $i[5] ?? ['super_admin', 'owner', 'staff', 'telecaller'];

@@ -74,6 +74,7 @@ class LeadController extends Controller
     public function store(Request $request)
     {
         $u = $this->user();
+        \App\Support\Limits::guard('max_leads');
         $data = $request->validate($this->rules());
         $data['phone'] = Lead::normalizePhone($data['phone']);
         $dupe = Lead::where('phone', $data['phone'])->first();

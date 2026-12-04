@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
 use App\Support\Area;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 class Property extends Model
 {
+    use BelongsToTenant;
     public const TYPES = ['plot', 'flat', 'floor', 'house', 'villa', 'commercial', 'booth', 'shop', 'land'];
     public const STATUSES = ['available', 'hold', 'sold', 'rented', 'draft'];
 
@@ -33,6 +35,8 @@ class Property extends Model
         static::saving(function (Property $p) {
             $p->total_price = static::computeTotal($p->rate, $p->area, $p->plc_pct, $p->extra_charges);
         });
+        static::saved(fn (Property $p) => app(\App\Services\SitePurger::class)->queue($p->slug));
+        static::deleted(fn (Property $p) => app(\App\Services\SitePurger::class)->queue($p->slug));
         static::updated(function (Property $p) {
             if ($p->wasChanged('rate') || $p->wasChanged('total_price')) {
                 PropertyPriceHistory::create(['property_id' => $p->id, 'rate' => $p->rate, 'total_price' => $p->total_price]);

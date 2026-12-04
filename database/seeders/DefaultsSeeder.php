@@ -2,9 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\AutomationRule;
 use App\Models\Setting;
-use App\Models\WhatsappTemplate;
 use Illuminate\Database\Seeder;
 
 /** Safe defaults: message templates in English and Hindi, starter automation rules, theme settings. */
@@ -23,30 +21,26 @@ class DefaultsSeeder extends Seeder
             }
         }
 
-        $templates = [
-            ['welcome', 'en', 'utility', 'Hello {name}, thank you for contacting {broker}. I will share suitable properties with you shortly.'],
-            ['welcome_hi', 'hi', 'utility', 'नमस्ते {name}, {broker} से संपर्क करने के लिए धन्यवाद। मैं जल्द ही आपको उपयुक्त प्रॉपर्टी भेजूँगा।'],
-            ['follow_up', 'en', 'marketing', 'Hello {name}, just following up on your property search. Shall I book a site visit this week?'],
-            ['follow_up_hinglish', 'hi', 'marketing', 'Namaste {name} ji, aapki property search ke baare mein follow-up kar raha hoon. Kya is hafte site visit rakh dein?'],
-            ['property_details', 'en', 'marketing', 'Hello {name}, here are the details of {property}: {link}'],
-            ['visit_confirm', 'en', 'utility', 'Hello {name}, your site visit is confirmed. Our team will call you before reaching. – {broker}'],
-            ['visit_confirm_hi', 'hi', 'utility', 'नमस्ते {name}, आपकी साइट विज़िट कन्फ़र्म है। पहुँचने से पहले हमारी टीम आपको कॉल करेगी। – {broker}'],
-            ['payment_reminder', 'en', 'utility', 'Hello {name}, a gentle reminder that your next payment is due soon. Please contact {broker} for details.'],
-        ];
-        foreach ($templates as [$name, $lang, $cat, $body]) {
-            WhatsappTemplate::firstOrCreate(['name' => $name], ['language' => $lang, 'category' => $cat, 'body' => $body]);
+        $this->plans();
+        // Each broker gets their own templates and rules when the account is made (TenantProvisioner).
+        foreach (\App\Models\Tenant::all() as $t) {
+            \App\Support\Tenancy::run($t, fn () => app(\App\Services\TenantProvisioner::class)->defaults());
         }
+    }
 
-        if (AutomationRule::count() === 0) {
-            $welcome = WhatsappTemplate::where('name', 'welcome')->value('id');
-            AutomationRule::create(['name' => 'New lead: assign and plan follow-up', 'trigger' => 'lead_created', 'conditions' => [],
-                'actions' => [['type' => 'assign_round_robin'], ['type' => 'create_task', 'in_hours' => 0, 'priority' => 'high']]]);
-            AutomationRule::create(['name' => 'New lead from a Meta ad: WhatsApp welcome', 'trigger' => 'lead_created', 'conditions' => [['field' => 'source', 'op' => 'is', 'value' => 'meta_ad']],
-                'actions' => [['type' => 'send_whatsapp', 'template_id' => $welcome]], 'active' => false]);
-            AutomationRule::create(['name' => 'Lead not contacted for 2 days', 'trigger' => 'lead_stale', 'conditions' => [['field' => 'days', 'op' => 'gte', 'value' => '2']],
-                'actions' => [['type' => 'create_task', 'title' => 'Overdue: call this lead today', 'priority' => 'high'], ['type' => 'notify_owner', 'message' => 'A lead has not been contacted for 2 days']]]);
-            AutomationRule::create(['name' => 'Site visit booked', 'trigger' => 'visit_booked', 'conditions' => [], 'actions' => [['type' => 'set_temperature', 'value' => 'hot'], ['type' => 'notify_assignee', 'message' => 'Site visit booked']]]);
-            AutomationRule::create(['name' => 'Property sold: tidy up', 'trigger' => 'property_sold', 'conditions' => [], 'actions' => [['type' => 'pause_ads']]]);
+    private function plans(): void
+    {
+        if (\App\Models\Plan::count()) {
+            return;
         }
+        $all = array_keys(\App\Support\Feature::ALL);
+        \App\Models\Plan::create(['name' => 'Starter', 'slug' => 'starter', 'tagline' => 'For a single broker getting organised', 'price_monthly' => 999, 'price_yearly' => 9990,
+            'trial_days' => 14, 'max_users' => 2, 'max_properties' => 100, 'max_leads' => 1000, 'ai_tokens_monthly' => 200000, 'capture_monthly' => 300, 'sort' => 1,
+            'features' => ['public_site', 'wordpress', 'competitors', 'capture', 'automations', 'documents', 'reports', 'ai']]);
+        \App\Models\Plan::create(['name' => 'Pro', 'slug' => 'pro', 'tagline' => 'For a broker with a team', 'price_monthly' => 2499, 'price_yearly' => 24990,
+            'trial_days' => 14, 'max_users' => 10, 'max_properties' => 1000, 'max_leads' => 20000, 'ai_tokens_monthly' => 2000000, 'capture_monthly' => 3000, 'sort' => 2,
+            'features' => $all]);
+        \App\Models\Plan::create(['name' => 'Agency', 'slug' => 'agency', 'tagline' => 'Your own brand, no limits', 'price_monthly' => 5999, 'price_yearly' => 59990,
+            'trial_days' => 14, 'features' => $all, 'white_label' => true, 'custom_domain' => true, 'sort' => 3]);
     }
 }

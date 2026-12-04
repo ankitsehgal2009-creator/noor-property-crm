@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 
 class InboxNotification extends Model
 {
+    use BelongsToTenant;
     protected $table = 'notifications_inbox';
     protected $fillable = ['user_id', 'title', 'body', 'url', 'read_at'];
 

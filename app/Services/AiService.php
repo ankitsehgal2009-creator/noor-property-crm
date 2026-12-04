@@ -49,9 +49,20 @@ class AiService
         return ['tokens' => (int) $q->clone()->sum(\DB::raw('input_tokens + output_tokens')), 'cost' => (float) $q->clone()->sum('cost_inr')];
     }
 
+    /** Monthly token limit: the owner's setting, capped by the broker's plan. 0 = none. */
+    public function limit(): int
+    {
+        $own = (int) Setting::get('ai_monthly_token_limit', 2000000);
+        $plan = \App\Support\Limits::max('ai_tokens_monthly');
+        if ($plan === null) {
+            return $own;
+        }
+        return $own > 0 ? min($own, $plan) : $plan;
+    }
+
     public function overLimit(): bool
     {
-        $limit = (int) Setting::get('ai_monthly_token_limit', 2000000);
+        $limit = $this->limit();
         return $limit > 0 && $this->usageThisMonth()['tokens'] >= $limit;
     }
 
@@ -139,7 +150,7 @@ class AiService
             'input_tokens' => $in, 'output_tokens' => $out, 'cost_inr' => round(($in * $pi + $out * $po) / 1e6, 4),
             'success' => $ok, 'error' => $error,
         ]);
-        $limit = (int) Setting::get('ai_monthly_token_limit', 2000000);
+        $limit = $this->limit();
         if ($ok && $limit > 0) {
             $used = $this->usageThisMonth()['tokens'];
             if ($used >= $limit * 0.8 && $used - $in - $out < $limit * 0.8) {

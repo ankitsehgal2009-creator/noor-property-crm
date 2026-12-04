@@ -84,6 +84,22 @@ Two ways:
 | MCP (Claude / ChatGPT / Gemini apps) | Create a token in Admin → MCP connections | Server URL: `https://YOUR-DOMAIN/mcp`, Bearer token. Read-only by default; phone numbers masked unless allowed. |
 | Property Capture extension | Nothing | In the CRM open Captured properties → Chrome extension → Download. Unzip, open `chrome://extensions`, turn on Developer mode, Load unpacked, pick the `noor-property-capture` folder. Staff sign in with their CRM login. Switch it off in Admin → Features. |
 
+## Running it for many brokers
+
+1. **Platform settings** (Platform → Platform settings): platform name and logo, support phone and email, developer credit, GST %, grace days, invoice details, UPI / bank details, sign-up on or off, email (SMTP).
+2. **Razorpay**: paste the key id and secret in Platform settings → Billing & Razorpay. In the Razorpay dashboard add a webhook to `https://YOUR-DOMAIN/billing/razorpay/webhook` for `payment.captured` and `order.paid`, and paste its secret.
+3. **Plans**: Starter, Pro and Agency are created on install; change prices, limits and modules in Platform → Plans.
+4. **Main domain**: shows the pricing / sign-up page, or one broker's website (Platform settings → General → "Main domain shows this broker's website").
+5. **Broker domains** (optional): add a sub-domain or the broker's own domain in StackCP pointing to the same `public` folder, then type it in the broker's page (Brokers → broker → Custom domain). Their built-in website and CRM then open on it.
+6. **Webhooks per broker**: WhatsApp / Meta webhooks can use `https://YOUR-DOMAIN/webhooks/whatsapp/{broker-id}`; without the id the broker is found from the phone number id / page id.
+
+## Broker website on WordPress + Divi
+
+1. In the CRM: Website (WordPress) → **Download plugin** (address and key are written in).
+2. WordPress → Plugins → Add New → Upload → activate. "Properties" and "Property" pages are created.
+3. NOOR Property → Connection → **Test connection**.
+4. Design the pages in Divi with the NOOR modules (Properties grid, Property search, Property details, Enquiry form, Areas) or shortcodes. Property links look like `/property/250-sq-yd-corner-plot-abc12/`.
+
 ## Troubleshooting
 
 - **Blank page / 500 error**: check `storage/logs/laravel-*.log`. Usually folder permissions: `chmod -R 775 storage bootstrap/cache`.
