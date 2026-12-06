@@ -1,5 +1,17 @@
 # Put NOOR Property CRM on your hosting (Serverbyt / StackCP)
 
+## Easiest: no SSH needed
+
+1. Download `NOOR-Property-CRM-upload-vX.zip` (it already contains the `vendor` folder).
+2. StackCP → **File Manager** → open `public_html/propertycrm` → **Upload** the zip → right-click → **Extract**. You get a `noor-crm` folder.
+3. StackCP → **Domains** → set the domain's folder to `public_html/propertycrm/noor-crm/public` → Update. Choose **PHP 8.3** for the domain.
+4. Open `https://your-domain/` — the **installer** opens. Fill database, admin and broker details → **Install now**.
+5. Add the cron job it shows (StackCP → Cron jobs, every minute) and turn on free SSL.
+
+The installer switches itself off afterwards. To update later, upload the new zip over the old folder (keep `.env` and `storage`).
+
+## With SSH (git)
+
 This takes about 20 minutes. You need the hosting panel, SSH access and a MySQL database.
 
 **Needs:** PHP 8.2 or newer (8.3 is ideal) with the GD, mbstring, zip, fileinfo and openssl extensions, one MySQL database, and a subdomain such as `crm.noorproperty.in`.
