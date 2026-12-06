@@ -1,4 +1,4 @@
-# Only used when the whole SmileDesk folder sits inside the website folder
+# Only used when the whole NOOR CRM folder sits inside the website folder
 # (when the domain's document root cannot point at the public folder).
 # Sends every request into public/ and blocks the app's own files.
 <IfModule mod_rewrite.c>

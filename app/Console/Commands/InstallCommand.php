@@ -57,6 +57,8 @@ class InstallCommand extends Command
             $this->call('db:seed', ['--class' => 'Database\\Seeders\\DemoSeeder', '--force' => true]);
         }
         Artisan::call('optimize:clear');
+        @mkdir(storage_path('app'), 0775, true);
+        file_put_contents(storage_path(\App\Services\Installer::LOCK), now()->toDateTimeString()); // switches off public/install.php
         $this->info('Done. Add this cron job in the hosting panel (every minute):');
         $this->line('cd '.base_path().' && php artisan schedule:run >> /dev/null 2>&1');
         return self::SUCCESS;
